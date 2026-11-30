@@ -24,5 +24,8 @@ Configuration migration is tracked separately in `firebase-test-configuration.md
 
 Verification: `git diff --check`; compare the moved API reference with its
 original content; `npm run build:check`; offline guard and account-cleanup unit
-tests. No live Firebase calls were made. Independent review and delivery remain
-outstanding.
+tests; independent review; repair pushed as `805a8fb`. TeamCity Integration
+build 5962 tested that revision against the dedicated Firebase project: four
+files and 127 tests passed, matching the JUnit report's four suites and 127
+tests. The suite's cleanup hooks fail the run if fixture cleanup fails; the
+build passed, although it does not emit a separate cleanup-success receipt.
