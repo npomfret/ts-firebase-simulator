@@ -1,28 +1,14 @@
 # ts-firebase-simulator
 
-A published npm package: TypeScript-first, in-memory Firebase stubs for unit
-testing (Firestore, Cloud Storage, Cloud Tasks and Auth). It provides interfaces
-that mirror Firebase's API (`IFirestoreDatabase`, `ICloudTasksClient`,
-`IStorage`, `IAuth`), stub implementations of them, and factories that adapt the
-real Firebase clients to the same interfaces.
+This published TypeScript package supplies in-memory Firebase stubs and real
+client adapters; see [README](README.md) and [API](docs/api.md).
 
-Tech: TypeScript, tsup, vitest, dprint; integration tests also use the Firebase
-emulator and real Firebase.
-Lifecycle: published on npm (0.16.0, tag `v0.16.0`). Consumers beyond the owner's
-other projects are not evidenced.
-
-- Other projects depend on this one, so its exported surface is a contract. A
-  change to an exported name, type or behaviour is a breaking change: say so
-  rather than absorbing it quietly.
-- The stubs exist to behave like the real services. Integration tests run the
-  same suite against the stub, the Firebase emulator and real Firebase — see
-  `CONTRIBUTING.md`. Where a stub and the real service disagree, the defect is
-  in the stub, not in the test.
-- Publish when the task calls for it, and say so in your report.
-  `release:patch`, `release:minor` and `release:major` each run `npm publish`.
-  See `RELEASING.md`.
-- `examples/` is documentation that compiles. A change to the API it
-  demonstrates changes it too.
+- Treat exported names, types and behaviour as a consumer contract; report
+  breaking changes. Keep the compiling `examples/` aligned with the API.
+- Stubs should match real services. See [integration test setup](CONTRIBUTING.md)
+  for the stub, emulator and real Firebase modes and destructive-test precautions.
+- Publishing is forbidden by project rules. Release scripts run `npm publish`;
+  see [release process](RELEASING.md).
 
 ## Canonical Commands
 

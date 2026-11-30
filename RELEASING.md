@@ -52,7 +52,7 @@ npm run release:patch
 3. Creates a git commit: `0.10.1`
 4. Creates a git tag: `v0.10.1`
 5. Publishes to npm
-6. Pushes commits and tags to GitHub
+6. Leaves the commit and tag local; the human releases them with `git push && git push --tags`
 
 ### Minor Release (New Features)
 
@@ -142,6 +142,9 @@ git commit -m "docs: update changelog for 0.10.1"
 
 # 6. Release (version bump, tag, publish)
 npm run release:patch
+
+# Push the release commit and tag
+git push && git push --tags
 
 # 7. Verify on npm
 open https://www.npmjs.com/package/ts-firebase-simulator

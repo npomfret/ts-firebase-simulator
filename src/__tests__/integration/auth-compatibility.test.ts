@@ -27,7 +27,8 @@ import { type Auth, getAuth, type UserRecord } from 'firebase-admin/auth';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createAuth, createAuthClient, createTenantManager, type IAuth, type IAuthClient, IdentityToolkitError, type ITenantAwareAuth, type ITenantManager, StubAuth } from 'ts-firebase-simulator';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { clearAccounts, validateRealProject } from './real-project';
 
 type TestMode = 'stub' | 'emulator' | 'real';
 
@@ -65,6 +66,7 @@ interface RealProject {
 
 async function connectRealProject(serviceAccountPath: string): Promise<RealProject> {
     const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8')) as ServiceAccount & { project_id: string; };
+    validateRealProject(serviceAccount.project_id);
     const credential = cert(serviceAccount);
     const app = getApps().find((existing) => existing.name === REAL_APP_NAME)
         ?? initializeApp({ credential, projectId: serviceAccount.project_id }, REAL_APP_NAME);
@@ -105,15 +107,7 @@ async function webApiKey(projectId: string, credential: ReturnType<typeof cert>)
 
 /** Deletes every account in the real project and its tenants */
 async function clearRealAccounts(real: RealProject): Promise<void> {
-    for (const auth of [real.auth, ...real.tenantIds.map((tenantId) => real.auth.tenantManager().authForTenant(tenantId))]) {
-        const { users } = await auth.listUsers(1000);
-        if (users.length > 0) {
-            const result = await auth.deleteUsers(users.map((user) => user.uid));
-            if (result.failureCount > 0) {
-                throw new Error(`Clearing real accounts failed: ${result.errors.map((e) => e.error.message).join('; ')}`);
-            }
-        }
-    }
+    await clearAccounts([real.auth, ...real.tenantIds.map((tenantId) => real.auth.tenantManager().authForTenant(tenantId))]);
 }
 
 function getEmulatorApp() {
@@ -232,6 +226,15 @@ describe('Auth Stub Compatibility - Integration Test', { timeout: realModeRuns ?
         if (real) {
             await clearRealAccounts(real);
         }
+    });
+
+    afterAll(async () => {
+        const results = await Promise.allSettled([
+            ...(real ? [clearRealAccounts(real)] : []),
+            ...(emulatorAvailable ? [clearEmulatorAccounts()] : []),
+        ]);
+        const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
+        if (failures.length) throw new AggregateError(failures, 'Auth fixture cleanup failed');
     });
 
     function projectIdOf(mode: TestMode): string {

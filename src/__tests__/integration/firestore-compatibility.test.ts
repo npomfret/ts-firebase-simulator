@@ -27,7 +27,8 @@ import {
     Timestamp,
     type TriggerDefinition,
 } from 'ts-firebase-simulator';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { recoverFirestoreFixtures, validateRealProject } from './real-project';
 
 type TestMode = 'stub' | 'emulator' | 'real';
 
@@ -64,6 +65,7 @@ function initializeFirebaseApp(appName: string, useEmulator: boolean): void {
             throw new Error('No service account found for real Firebase');
         }
         const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+        validateRealProject(serviceAccount.project_id);
         initializeApp({
             credential: cert(serviceAccount),
             projectId: serviceAccount.project_id,
@@ -130,22 +132,20 @@ describe('Firestore Stub Compatibility - Integration Test', () => {
 
         // Initialize emulator database if available
         if (emulatorAvailable) {
-            emulatorDb = createFirestoreDatabase(getFirestoreForMode('emulator'));
-            // Seed emulator with test data
-            const existingDoc = await emulatorDb.collection(TEST_COLLECTION).doc('user-1').get();
-            if (!existingDoc.exists) {
-                await seedDatabase(emulatorDb);
-            }
+            const firestore = getFirestoreForMode('emulator');
+            emulatorDb = createFirestoreDatabase(firestore);
+            const db = emulatorDb;
+            await recoverFirestoreFixtures(async () => (await firestore.listCollections()).map((collection) => collection.id),
+                (names) => cleanCollections(names, [db]), () => seedDatabase(db));
         }
 
         // Initialize real database if available
         if (realFirebaseAvailable) {
-            realDb = createFirestoreDatabase(getFirestoreForMode('real'));
-            // Seed real Firebase with test data (check if already exists)
-            const existingDoc = await realDb.collection(TEST_COLLECTION).doc('user-1').get();
-            if (!existingDoc.exists) {
-                await seedDatabase(realDb);
-            }
+            const firestore = getFirestoreForMode('real');
+            realDb = createFirestoreDatabase(firestore);
+            const db = realDb;
+            await recoverFirestoreFixtures(async () => (await firestore.listCollections()).map((collection) => collection.id),
+                (names) => cleanCollections(names, [db]), () => seedDatabase(db));
         }
     });
 
@@ -187,15 +187,12 @@ describe('Firestore Stub Compatibility - Integration Test', () => {
         }
     });
 
-    afterEach(async () => {
-        // Clean up docs created by individual tests
-        const collectionsToClean = [testCollectionPrefix, TEST_LISTENER_QUERIES_COLLECTION];
-
+    async function cleanCollections(collectionsToClean: string[], selected?: IFirestoreDatabase[]) {
         // Clean up from all available databases
-        const databasesToClean = [emulatorDb, realDb].filter((db): db is IFirestoreDatabase => db !== null);
+        const databasesToClean = selected ?? [emulatorDb, realDb].filter((db): db is IFirestoreDatabase => db !== null);
 
-        for (const db of databasesToClean) {
-            for (const collectionName of collectionsToClean) {
+        const results = await Promise.allSettled(databasesToClean.flatMap((db) =>
+            collectionsToClean.map(async (collectionName) => {
                 const snapshot = await db.collection(collectionName).get();
                 if (snapshot.docs.length > 0) {
                     // Clean subcollections
@@ -214,10 +211,25 @@ describe('Firestore Stub Compatibility - Integration Test', () => {
                     snapshot.docs.forEach((doc) => batch.delete(doc.ref));
                     await batch.commit();
                 }
-            }
-        }
+            })
+        ));
+        const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
+        if (failures.length) throw new AggregateError(failures, 'Firestore fixture cleanup failed');
+    }
 
-        stubDb.clear();
+    afterEach(async () => {
+        try {
+            await cleanCollections([testCollectionPrefix, `${testCollectionPrefix}-listeners`, TEST_LISTENER_QUERIES_COLLECTION]);
+        } finally {
+            stubDb.clear();
+        }
+    });
+
+    afterAll(async () => {
+        await cleanCollections([
+            testCollectionPrefix, `${testCollectionPrefix}-listeners`, TEST_LISTENER_QUERIES_COLLECTION,
+            TEST_COLLECTION, TEST_PAGINATION_COLLECTION, TEST_COLLECTION_GROUP_PARENTS,
+        ]);
     });
 
     async function testAllImplementations(

@@ -19,6 +19,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createStorage, type IStorage, type IStorageBucket, StubStorage } from 'ts-firebase-simulator';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { clearStorageFiles, validateRealProject } from './real-project';
 
 type TestMode = 'stub' | 'emulator' | 'real';
 
@@ -69,6 +70,7 @@ function initializeFirebaseApp(appName: string, useEmulator: boolean): App {
             throw new Error('No service account found for real Firebase');
         }
         const serviceAccount: ServiceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+        validateRealProject(serviceAccount.project_id, getStorageBucket(serviceAccount.project_id));
         return initializeApp({
             credential: cert(serviceAccount as any),
             projectId: serviceAccount.project_id,
@@ -96,17 +98,19 @@ describe('Storage Stub Compatibility - Integration Test', () => {
     const emulatorAvailable = isEmulatorAvailable();
     const realFirebaseAvailable = isRealFirebaseAvailable();
 
-    beforeAll(() => {
+    beforeAll(async () => {
         console.log(`Storage test modes: stub=yes, emulator=${emulatorAvailable ? 'yes' : 'no'}, real=${realFirebaseAvailable ? 'yes' : 'no'}`);
 
         if (emulatorAvailable) {
             emulatorStorage = createStorage(getStorageForMode('emulator'));
             emulatorBucket = emulatorStorage.bucket();
+            await clearStorageFiles(getStorageForMode('emulator').bucket(), 'compatibility-test-');
         }
 
         if (realFirebaseAvailable) {
             realStorage = createStorage(getStorageForMode('real'));
             realBucket = realStorage.bucket();
+            await clearStorageFiles(getStorageForMode('real').bucket(), 'compatibility-test-');
         }
     });
 
@@ -130,19 +134,11 @@ describe('Storage Stub Compatibility - Integration Test', () => {
             cleanups.push({ storage: getStorageForMode('real'), mode: 'real' });
         }
 
-        for (const { storage } of cleanups) {
-            const bucket = storage.bucket();
-            try {
-                const [files] = await bucket.getFiles({ prefix: testPathPrefix });
-                for (const file of files) {
-                    await file.delete().catch(() => {
-                        // Ignore errors for files that don't exist
-                    });
-                }
-            } catch {
-                // Ignore cleanup errors
-            }
-        }
+        const results = await Promise.allSettled(cleanups.map(async ({ storage }) => {
+            await clearStorageFiles(storage.bucket(), `${testPathPrefix}/`);
+        }));
+        const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
+        if (failures.length) throw new AggregateError(failures, 'Storage cleanup failed');
     });
 
     async function testAllImplementations(
