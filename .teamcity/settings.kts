@@ -115,6 +115,9 @@ fun BuildType.onPushAndNightly() {
 val compile = BuildType {
     id("Compile")
     name = "Compile"
+    // CI moved to the estate Jenkins (see Jenkinsfile). Paused here, not deleted:
+    // reverting this keeps TeamCity as the fallback with its history.
+    paused = true
     description = "Type-check source, tests and examples and build library bundles; no tests or Firebase access."
     onTheMac("ts-firebase-simulator-compile")
     artifactRules = "+:logs/** => logs\n+:dist/** => dist.zip"
@@ -134,6 +137,9 @@ val compile = BuildType {
 val buildAndUnit = BuildType {
     id("BuildAndUnit")
     name = "Build & Unit"
+    // CI moved to the estate Jenkins (see Jenkinsfile). Paused here, not deleted:
+    // reverting this keeps TeamCity as the fallback with its history.
+    paused = true
     description = "Typecheck, bundle and the in-memory unit suite. Talks to nothing " +
         "outside the checkout, so it cannot go red for a reason that is not ours."
     onTheMac("ts-firebase-simulator-build-and-unit")
@@ -174,6 +180,9 @@ val buildAndUnit = BuildType {
 val integration = BuildType {
     id("Integration")
     name = "Integration"
+    // CI moved to the estate Jenkins (see Jenkinsfile). Paused here, not deleted:
+    // reverting this keeps TeamCity as the fallback with its history.
+    paused = true
     description = "The compatibility suites against the real Firebase project " +
         "fir-simulator-test: every assertion is made against the stub and against live " +
         "Firestore, Storage and Auth (the project's pool and its tenants tenant-1 and " +
