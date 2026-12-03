@@ -1,7 +1,7 @@
 # Firestore compatibility setup times out on the shared CI Mac
 
 The `beforeAll` hook in `src/__tests__/integration/firestore-compatibility.test.ts`
-(line 130) runs under Vitest's default 10-second hook timeout. Against the live
+runs under Vitest's default 10-second hook timeout. Against the live
 `fir-simulator-test` project it recovers fixtures (list, clean and seed
 collections), which can take longer than that.
 
@@ -37,5 +37,17 @@ main, and the Jenkins chain passes with real Firebase and serial test legs.
 Local verification passed: `npm run build`,
 `npx --no-install tsc -p tsconfig.compile.json --noEmit`, and the five
 `real-project.test.ts` fixture-recovery tests, run with one worker and file
-parallelism disabled. Independent review found no substantive issues. Real
-Firebase CI and confirmation of serialized test legs are pending.
+parallelism disabled. Independent review found no substantive issues.
+
+Completed and pushed implementation `5fda742e74c5c33748c1ce1d8a582deed8e97246`.
+Jenkins Verify #4 passed Compile #5, Build & Unit #5 (139 tests) and
+Integration #5 (127 tests, real Firebase), with no failures or skips. The
+Firestore suite passed its 32 tests in 48.113 seconds; that is a suite duration,
+not an individual hook measurement. Integration held the shared test lock
+until 09:04:38 UTC; the unit leg waited and acquired it only afterward.
+The maintained operations CLI retained logs under the operations repository's
+`tmp/jenkins-pilot-evidence/ts-firebase-simulator/` tree. The durable diagnostic
+and batching decision are recorded in `CONTRIBUTING.md`.
+
+Development is complete. This reduces setup latency; historical logs cannot
+prove which phase caused the previous intermittent timeouts.

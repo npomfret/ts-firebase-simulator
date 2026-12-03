@@ -164,9 +164,9 @@ Make sure the service account has the "Cloud Datastore Index Admin" role. See st
 
 This usually means an index hasn't been created yet. Run `npm run indexes:deploy` and wait a few minutes for indexes to build.
 
-### Tests are slow on first run
+### Firestore fixture setup times out
 
-The first run seeds test data to Firestore. Subsequent runs skip seeding if data already exists. If you need to re-seed, run `npm run test:wipe-data` first.
+Every Firestore integration run recovers its owned fixture collections and reseeds them. The 16 seed documents are committed in one batch to avoid sequential network round trips within the setup hook's 10-second budget. Earlier CI runs intermittently exhausted that budget; a green rerun alone does not establish the cause. If it recurs, measure collection listing, cleanup and seeding separately before changing the hook timeout.
 
 ## Configuration Reference
 
