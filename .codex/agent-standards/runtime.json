@@ -3,9 +3,9 @@
     "auditing@npomfret": ".codex/agent-standards/plugins/auditing",
     "coding@npomfret": ".codex/agent-standards/plugins/coding",
     "http@npomfret": ".codex/agent-standards/plugins/http",
+    "jenkins@npomfret": ".codex/agent-standards/plugins/jenkins",
     "scripting@npomfret": ".codex/agent-standards/plugins/scripting",
     "task-files@npomfret": ".codex/agent-standards/plugins/task-files",
-    "teamcity@npomfret": ".codex/agent-standards/plugins/teamcity",
     "testing@npomfret": ".codex/agent-standards/plugins/testing",
     "webstorm@npomfret": ".codex/agent-standards/plugins/webstorm",
     "workflow@npomfret": ".codex/agent-standards/plugins/workflow"
