@@ -13,8 +13,29 @@ Evidence, 2 December 2026:
 - Jenkins `ts-firebase-simulator/integration` #2 at the same `5ccbb616` passed
   all 127 tests in 4 min 16 s, and #1 at `21189dae` did too.
 
-The suite passes when the API is quick and fails when the fixture recovery is
-slow, so a red run says nothing about the code. Decide the hook's budget from a
-measured recovery time and set it on the hook, with the measurement recorded
-beside it (agent-standards: raise a timeout only on measured evidence), or make
-recovery cheaper.
+Jenkins Integration #4 on 3 December also passed all 127 tests at `1b499ea2`,
+including real Firebase. A green run does not remove the recorded intermittent
+setup failure. No per-phase timing was retained, so the evidence does not
+identify whether listing, cleanup or seeding exhausted the budget.
+
+The existing `seedDatabase` writes 16 documents through sequential network
+requests: four base documents, six pagination documents, two parent documents
+and four child documents. Use the existing `IFirestoreDatabase.batch()` contract
+to commit those same documents in one request. Keep the 10-second hook budget.
+This removes unnecessary network round trips without adding retries or relaxing
+failure detection; it does not prove cleanup can never exhaust the budget.
+
+The reference pattern is the batch-write compatibility scenario in the same
+suite and `examples/firestore-batch-write.ts`. No helper, wrapper or public API
+is added. Both existing `recoverFirestoreFixtures` callers continue using the
+same seeding function. The Jenkins test legs also share the existing library's
+lock mechanism to enforce the standing serial-test requirement; Vitest already
+uses one worker with file parallelism disabled.
+
+Acceptance: source/tests/examples compile, the reviewed change is pushed to
+main, and the Jenkins chain passes with real Firebase and serial test legs.
+Local verification passed: `npm run build`,
+`npx --no-install tsc -p tsconfig.compile.json --noEmit`, and the five
+`real-project.test.ts` fixture-recovery tests, run with one worker and file
+parallelism disabled. Independent review found no substantive issues. Real
+Firebase CI and confirmation of serialized test legs are pending.

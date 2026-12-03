@@ -42,7 +42,9 @@ snowmonkeyPipeline(legs: [
     // Typecheck, bundle and the in-memory unit suite. Talks to nothing outside
     // the checkout, so it cannot go red for a reason that is not ours. The bundle
     // is kept to look inside when a consumer reports a broken build.
+    // Both test legs share a lock so Jenkins follows the project's serial-test rule.
     [name: 'Build & Unit', timeoutMinutes: 15, environment: npmLogs, junit: 'test-reports/unit.xml',
+     locks: ['ts-firebase-simulator-tests'],
      artifacts: ['test-reports/unit.xml', 'dist/**'],
      steps: [toolchain, install,
              [name: 'typecheck', command: 'npm run build:check'],
@@ -62,6 +64,7 @@ snowmonkeyPipeline(legs: [
     // about 3.5 minutes more (measured locally, 6 November 2026); the margin is
     // for a slow day on the API rather than for the suite growing fourfold.
     [name: 'Integration', timeoutMinutes: 20, junit: 'test-reports/integration.xml',
+     locks: ['ts-firebase-simulator-tests'],
      artifacts: ['test-reports/integration.xml'],
      environment: npmLogs + ['GOOGLE_APPLICATION_CREDENTIALS=' + realFirebaseKey],
      steps: [

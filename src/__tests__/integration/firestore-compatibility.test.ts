@@ -135,8 +135,7 @@ describe('Firestore Stub Compatibility - Integration Test', () => {
             const firestore = getFirestoreForMode('emulator');
             emulatorDb = createFirestoreDatabase(firestore);
             const db = emulatorDb;
-            await recoverFirestoreFixtures(async () => (await firestore.listCollections()).map((collection) => collection.id),
-                (names) => cleanCollections(names, [db]), () => seedDatabase(db));
+            await recoverFirestoreFixtures(async () => (await firestore.listCollections()).map((collection) => collection.id), (names) => cleanCollections(names, [db]), () => seedDatabase(db));
         }
 
         // Initialize real database if available
@@ -144,29 +143,32 @@ describe('Firestore Stub Compatibility - Integration Test', () => {
             const firestore = getFirestoreForMode('real');
             realDb = createFirestoreDatabase(firestore);
             const db = realDb;
-            await recoverFirestoreFixtures(async () => (await firestore.listCollections()).map((collection) => collection.id),
-                (names) => cleanCollections(names, [db]), () => seedDatabase(db));
+            await recoverFirestoreFixtures(async () => (await firestore.listCollections()).map((collection) => collection.id), (names) => cleanCollections(names, [db]), () => seedDatabase(db));
         }
     });
 
     async function seedDatabase(db: IFirestoreDatabase) {
+        // Commit the 16 fixture documents together: serial network writes made
+        // this hook vulnerable to its 10-second timeout on the shared CI Mac.
+        const batch = db.batch();
         // Seed base collection data
         for (const data of BASE_COLLECTION_DATA) {
-            await db.collection(TEST_COLLECTION).doc(data.id).set(data);
+            batch.set(db.collection(TEST_COLLECTION).doc(data.id), data);
         }
 
         // Seed pagination data
         for (const data of PAGINATION_DATA) {
-            await db.collection(TEST_PAGINATION_COLLECTION).doc(data.id).set(data);
+            batch.set(db.collection(TEST_PAGINATION_COLLECTION).doc(data.id), data);
         }
 
         // Seed collection group data (in separate collection to not interfere with base queries)
         for (const parent of COLLECTION_GROUP_DATA) {
-            await db.collection(TEST_COLLECTION_GROUP_PARENTS).doc(parent.parentId).set({ name: `Parent ${parent.parentId}` });
+            batch.set(db.collection(TEST_COLLECTION_GROUP_PARENTS).doc(parent.parentId), { name: `Parent ${parent.parentId}` });
             for (const item of parent.items) {
-                await db.collection(TEST_COLLECTION_GROUP_PARENTS).doc(parent.parentId).collection('items').doc(item.id).set(item);
+                batch.set(db.collection(TEST_COLLECTION_GROUP_PARENTS).doc(parent.parentId).collection('items').doc(item.id), item);
             }
         }
+        await batch.commit();
     }
 
     beforeEach(() => {
@@ -227,8 +229,12 @@ describe('Firestore Stub Compatibility - Integration Test', () => {
 
     afterAll(async () => {
         await cleanCollections([
-            testCollectionPrefix, `${testCollectionPrefix}-listeners`, TEST_LISTENER_QUERIES_COLLECTION,
-            TEST_COLLECTION, TEST_PAGINATION_COLLECTION, TEST_COLLECTION_GROUP_PARENTS,
+            testCollectionPrefix,
+            `${testCollectionPrefix}-listeners`,
+            TEST_LISTENER_QUERIES_COLLECTION,
+            TEST_COLLECTION,
+            TEST_PAGINATION_COLLECTION,
+            TEST_COLLECTION_GROUP_PARENTS,
         ]);
     });
 
