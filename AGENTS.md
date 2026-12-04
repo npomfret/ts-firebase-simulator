@@ -45,5 +45,5 @@ client adapters; see [README](README.md) and [API](docs/api.md).
 - Do not invent requirements. Challenge unclear, contradictory, unsafe, odd or unsound instructions with evidence and the decision needed; investigate ambiguity and state errors plainly, without flattery or appeasement. Answer informational questions; act on requests such as 'can you fix this?'. Report decisions, evidence, uncertainty, failed or skipped verification, blind spots and residual risk.
 In Codex, use native skills and specialists for equivalent Claude invocations; referenced `.claude/` files remain canonical project knowledge.
 
-*Managed by `npomfret/agent-standards`; edit the shared sources there.*
+*Edit shared agent skills and standards at their source in [agent-standards](https://github.com/npomfret/agent-standards).*
 <!-- agent-standards:end -->
