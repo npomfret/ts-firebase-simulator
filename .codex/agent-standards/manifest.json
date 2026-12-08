@@ -99,13 +99,13 @@
     },
     ".codex/agent-standards/plugins/task-files/.claude-plugin/plugin.json": {
       "source": "plugin:task-files@npomfret/.claude-plugin/plugin.json",
-      "sha256": "d4672cf4ccd33ee900de8128b594726857ded394ad6927e983618b91c2d2a095",
+      "sha256": "1545e481103b51ef36050b4ed98e00f93540cc313b89f9a481e90e9fe300f6ba",
       "link": false,
       "executable": false
     },
     ".codex/agent-standards/plugins/task-files/skills/task-files/SKILL.md": {
       "source": "plugin:task-files@npomfret/skills/task-files/SKILL.md",
-      "sha256": "594ad88ce6b78128e310ee3436d9dfa5dc570965a08f1383f7ccdc5b6d23141c",
+      "sha256": "63c1f5a5f27cbe8156b72546210b1ff74c5b2b49a866c40f3cb12a2dd470a5d4",
       "link": false,
       "executable": false
     },
@@ -213,7 +213,7 @@
     },
     ".codex/hooks.json": {
       "source": "templates/codex-hooks.py",
-      "sha256": "70355af3efcb5c506144d025c1241c98579f2721afaade8ff80c5314ba7fb97d",
+      "sha256": "dee612ba378db226719f743c00116a31a8ce5a9b59ebd075752b580178bfdd41",
       "link": false,
       "executable": false
     },
