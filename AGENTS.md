@@ -17,7 +17,7 @@ client adapters; see [README](README.md) and [API](docs/api.md).
 - Integration tests against the emulator: `npm run test:with-emulator`
 - Integration tests (stub, plus real Firebase if a service account exists): `npm run test:integration`
 - Format check: `npm run format:check`; format: `npm run format`
-- Build status on the server: `npm run tc:status`
+- Build status on [Jenkins](docs/troubleshooting.md#jenkins) via `python3 scripts/jenkins.py status`
 
 <!-- agent-standards:begin -->
 ## Operating contract
@@ -25,7 +25,7 @@ client adapters; see [README](README.md) and [API](docs/api.md).
 *Managed by `npomfret/agent-standards`.*
 
 - Load applicable skills before the decisions they govern, including code-quality guidance before editing. Reassess as work changes.
-- Deliver the request with necessary callers, tests and migrations. Verify commands and APIs at source. Base special failure handling on evidence. For ambiguity, proceed with the most plausible interpretation and report material assumptions.
+- Deliver the request with necessary callers, tests and migrations. Read the project runbook before choosing commands (`docs/troubleshooting.md` for failures and logs). Verify commands and APIs at source. Base special failure handling on evidence. For ambiguity, proceed with the most plausible interpretation and report material assumptions.
 - Read similar code, tests and helpers. Follow existing patterns unless shared standards take precedence. Explain departures in review and handoff.
 - Search relevant workspaces and shared packages by purpose and name. Check callers and expand the search when ownership is unclear. Reuse or extend existing mechanisms. Duplicating one requires prior user agreement and a recorded reason backed by source. For broad work, record an inventory before editing and verify full coverage.
 - Track substantial work in a committed `tasks/` file. Raise only valuable follow-ups and ask before recording them. Standing repair instructions already authorise planning.
