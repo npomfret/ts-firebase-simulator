@@ -1,7 +1,7 @@
 // CI on the estate Jenkins. The shared `snowmonkey` library (operations repository
 // npomfret/snowmonkey-proxy-common, jenkins-pilot/library/) owns how legs run:
-// one exact revision, an empty workspace per leg, branch polling and a 22:00
-// Europe/London nightly whether or not anything changed. The nightly earns its
+// one exact revision, an empty workspace per leg, branch polling and a nightly
+// scheduled by jenkins-pilot/repositories.json whether or not anything changed. The nightly earns its
 // keep here: every dependency is on a caret range, Node comes from the shared
 // build Mac, and the integration leg talks to a live Firebase project that can
 // change under us, so a run that goes red on an untouched tree names that as
