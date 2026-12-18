@@ -1,9 +1,9 @@
 {
   "plugins": {
     "auditing@npomfret": ".codex/agent-standards/plugins/auditing",
+    "ci@npomfret": ".codex/agent-standards/plugins/ci",
     "coding@npomfret": ".codex/agent-standards/plugins/coding",
     "http@npomfret": ".codex/agent-standards/plugins/http",
-    "jenkins@npomfret": ".codex/agent-standards/plugins/jenkins",
     "scripting@npomfret": ".codex/agent-standards/plugins/scripting",
     "task-files@npomfret": ".codex/agent-standards/plugins/task-files",
     "testing@npomfret": ".codex/agent-standards/plugins/testing",
